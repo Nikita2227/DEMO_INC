@@ -1,0 +1,48 @@
+_schema-version: "2.1"
+ID: DEMO_INC
+version: 0.0.1
+modules:
+  - name: db
+    type: hdb
+    path: db
+    requires:
+      - name: hdi_db
+        properties:
+          TARGET_CONTAINER: ~{hdi-container-name}
+    parameters:
+      buildpack: nodejs_buildpack
+  - name: DEMO_INC-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: DEMO_INC-db
+      - name: hdi_db
+      - name: DEMO_INC-auth
+resources:
+  - name: hdi_db
+    type: com.sap.xs.hdi-container
+    parameters:
+      config:
+        schema: DEMO
+      service: hana
+      service-plan: hdi-shared
+    properties:
+      hdi-container-name: ${service-name}
+  - name: DEMO_INC-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: DEMO_INC-${org}-${space}
+        tenant-mode: dedicated
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

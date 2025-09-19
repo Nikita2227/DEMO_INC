@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "install": "^0.13.0",
+    "@cap-js/hana": "^2",
+    "@sap/xssec": "^4"
+  },
+  "cds": {
+    "requires": {
+      "auth":"xsuaa",
+      "[production]": {
+        "auth": "mocked"
+      }
+    }
+  }
+}
